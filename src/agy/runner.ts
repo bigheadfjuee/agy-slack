@@ -160,6 +160,7 @@ export class AgyRunner {
       let stderr = "";
       let accumulatedText = "";
       let finalResponse: string | undefined;
+      let resultError: string | undefined;
       let conversationId: string | undefined = options.conversationId;
       let status = "UNKNOWN";
       let durationSeconds: number | undefined;
@@ -219,12 +220,14 @@ export class AgyRunner {
             options.onConversationId?.(res.conversation_id);
           }
           if (res.status) status = res.status;
-          if (typeof res.response === "string") finalResponse = res.response;
+          if (typeof res.response === "string" && res.response.length > 0) {
+            finalResponse = res.response;
+          }
           if (typeof res.duration_seconds === "number") durationSeconds = res.duration_seconds;
           if (typeof res.num_turns === "number") numTurns = res.num_turns;
           if (res.usage) usage = res.usage;
-          if (res.error && !finalResponse) {
-            finalResponse = `Error: ${res.error}`;
+          if (typeof res.error === "string" && res.error.trim().length > 0) {
+            resultError = res.error.trim();
           }
         }
       };
@@ -273,7 +276,12 @@ export class AgyRunner {
           if (evt) handleEvent(evt);
         }
 
-        const response = (finalResponse ?? accumulatedText).trim();
+        const baseResponse = (finalResponse || accumulatedText).trim();
+        const response = resultError
+          ? baseResponse
+            ? `${baseResponse}\n\nError: ${resultError}`
+            : `Error: ${resultError}`
+          : baseResponse;
         if (status === "UNKNOWN") {
           status = aborted ? "CANCELLED" : exitCode === 0 ? "SUCCESS" : "ERROR";
         }

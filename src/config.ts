@@ -108,7 +108,7 @@ export function loadConfig(): AppConfig {
     agyEffort: rawEffort || undefined,
     agySandbox: parseBool(process.env.AGY_SANDBOX, false),
     agyDangerouslySkipPermissions: parseBool(process.env.AGY_DANGEROUSLY_SKIP_PERMISSIONS, false),
-    agyTimeoutSeconds: parsePositiveInt(process.env.AGY_TIMEOUT_SECONDS, 300),
+    agyTimeoutSeconds: parsePositiveInt(process.env.AGY_TIMEOUT_SECONDS, 0),
     sessionStorePath,
     streamUpdateIntervalMs: Math.max(400, parsePositiveInt(process.env.STREAM_UPDATE_INTERVAL_MS, 1000)),
     logLevel,

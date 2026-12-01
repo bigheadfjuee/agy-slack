@@ -89,7 +89,7 @@ pnpm start:prod
 | `AGY_MODEL` / `AGY_MODE` / `AGY_EFFORT` | 否 | 預設模型、執行模式（`auto` / `accept-edits` / `plan`）與思考強度 |
 | `AGY_SANDBOX` | 否 | 是否在沙盒模式執行（預設 `false`） |
 | `AGY_DANGEROUSLY_SKIP_PERMISSIONS` | 否 | 是否自動略過工具權限確認（預設 `false`） |
-| `AGY_TIMEOUT_SECONDS` | 否 | 單次請求逾時秒數（預設 `300`，`0` 表示不限） |
+| `AGY_TIMEOUT_SECONDS` | 否 | 單次請求逾時秒數（預設 `0`，表示等待至回合完成） |
 
 ### 安全提醒
 
@@ -190,7 +190,7 @@ See [`.env.example`](./.env.example) for the full template:
 | `AGY_MODEL` / `AGY_MODE` / `AGY_EFFORT` | No | Default model, execution mode (`auto` / `accept-edits` / `plan`), and reasoning effort |
 | `AGY_SANDBOX` | No | Run `agy` in terminal sandbox mode (default: `false`) |
 | `AGY_DANGEROUSLY_SKIP_PERMISSIONS` | No | Auto-approve tool permissions in non-interactive mode (default: `false`) |
-| `AGY_TIMEOUT_SECONDS` | No | Per-prompt timeout in seconds (default: `300`, `0` = no timeout) |
+| `AGY_TIMEOUT_SECONDS` | No | Per-prompt timeout in seconds (default: `0` = wait until completion) |
 
 ### Security Notes
 

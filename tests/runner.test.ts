@@ -1,7 +1,26 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { isTransientStartupError } from "../src/agy/runner.js";
+import { buildAgyArgs, isTransientStartupError } from "../src/agy/runner.js";
 import type { AgyRunResult } from "../src/agy/types.js";
+import type { AppConfig } from "../src/config.js";
+
+function makeConfig(overrides: Partial<AppConfig> = {}): AppConfig {
+  return {
+    slackBotToken: "xoxb-test",
+    slackAppToken: "xapp-test",
+    allowedUsers: new Set(),
+    allowedChannels: new Set(),
+    agyBin: "agy",
+    agyWorkdir: ".",
+    agySandbox: false,
+    agyDangerouslySkipPermissions: false,
+    agyTimeoutSeconds: 0,
+    sessionStorePath: "./data/sessions.json",
+    streamUpdateIntervalMs: 1000,
+    logLevel: "info",
+    ...overrides,
+  };
+}
 
 function makeResult(overrides: Partial<AgyRunResult> = {}): AgyRunResult {
   return {
@@ -13,6 +32,32 @@ function makeResult(overrides: Partial<AgyRunResult> = {}): AgyRunResult {
     ...overrides,
   };
 }
+
+describe("buildAgyArgs", () => {
+  it("omits --print-timeout when timeout is 0 (wait until completion)", () => {
+    const args = buildAgyArgs(makeConfig({ agyTimeoutSeconds: 0 }), {
+      prompt: "hello",
+    });
+    assert.equal(args.includes("--print-timeout"), false);
+  });
+
+  it("passes --print-timeout when a positive timeout is configured", () => {
+    const args = buildAgyArgs(makeConfig({ agyTimeoutSeconds: 600 }), {
+      prompt: "hello",
+    });
+    const idx = args.indexOf("--print-timeout");
+    assert.notEqual(idx, -1);
+    assert.equal(args[idx + 1], "600s");
+  });
+
+  it("allows per-run timeoutSeconds=0 to disable configured timeout", () => {
+    const args = buildAgyArgs(makeConfig({ agyTimeoutSeconds: 300 }), {
+      prompt: "hello",
+      timeoutSeconds: 0,
+    });
+    assert.equal(args.includes("--print-timeout"), false);
+  });
+});
 
 describe("isTransientStartupError", () => {
   it("detects eligibility check EOF errors in stderr or response", () => {
